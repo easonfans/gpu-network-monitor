@@ -1,0 +1,15 @@
+
+[Unit]
+Description=NVIDIA Mellanox CX6 Prometheus Exporter
+After=network.target
+
+[Service]
+Type=simple
+User=root
+WorkingDirectory=/opt/mlxlink_exporter
+ExecStart=/usr/bin/python3 /opt/mlxlink_exporter/mlxlink_exporter.py --instance {{ inventory_hostname }}
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target

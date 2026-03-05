@@ -1,0 +1,52 @@
+
+groups:
+  - name: network_alerts
+    interval: 10s
+    rules:
+      - alert: InterfaceDown
+        expr: ifOperStatus == 2
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Interface {{ $labels.ifDescr }} on {{ $labels.instance }} is down"
+          description: "Interface {{ $labels.ifDescr }} has been down for more than 1 minute"
+
+      - alert: HighInterfaceUtilization
+        expr: (rate(ifHCOutOctets[5m]) * 8) / ifHighSpeed / 1000000 &gt; 0.8
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High interface utilization on {{ $labels.instance }} {{ $labels.ifDescr }}"
+          description: "Interface {{ $labels.ifDescr }} is utilizing {{ $value | humanizePercentage }} of bandwidth"
+
+      - alert: InterfaceErrors
+        expr: rate(ifInErrors[5m]) + rate(ifOutErrors[5m]) &gt; 0
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Interface errors on {{ $labels.instance }} {{ $labels.ifDescr }}"
+          description: "Interface {{ $labels.ifDescr }} is seeing {{ $value }} errors per second"
+
+  - name: optical_alerts
+    interval: 10s
+    rules:
+      - alert: OpticalPowerLow
+        expr: mlxlink_rx_power &lt; -10 or mlxlink_tx_power &lt; -5
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Low optical power on {{ $labels.instance }} {{ $labels.port }}"
+          description: "Optical power is outside normal range"
+
+      - alert: HighTemperature
+        expr: mlxlink_temperature &gt; 70
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High temperature on {{ $labels.instance }} {{ $labels.port }}"
+          description: "Module temperature is {{ $value }}°C"

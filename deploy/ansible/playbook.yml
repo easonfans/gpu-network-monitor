@@ -1,0 +1,46 @@
+
+---
+- name: Deploy GPU Network Monitoring Agents
+  hosts: gpu_servers
+  become: yes
+  tasks:
+    - name: Update apt cache
+      apt:
+        update_cache: yes
+        cache_valid_time: 3600
+
+    - name: Install required packages
+      apt:
+        name:
+          - python3-pip
+          - python3-prometheus-client
+          - mlnx-tools
+        state: present
+
+    - name: Copy mlxlink_exporter
+      copy:
+        src: ../../exporters/mlxlink_exporter/
+        dest: /opt/mlxlink_exporter/
+        owner: root
+        group: root
+        mode: '0755'
+
+    - name: Install Python dependencies
+      pip:
+        requirements: /opt/mlxlink_exporter/requirements.txt
+        executable: pip3
+
+    - name: Create systemd service for mlxlink_exporter
+      template:
+        src: templates/mlxlink_exporter.service.j2
+        dest: /etc/systemd/system/mlxlink_exporter.service
+        owner: root
+        group: root
+        mode: '0644'
+
+    - name: Start and enable mlxlink_exporter
+      systemd:
+        name: mlxlink_exporter
+        state: started
+        enabled: yes
+        daemon_reload: yes

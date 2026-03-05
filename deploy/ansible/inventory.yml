@@ -1,0 +1,25 @@
+
+all:
+  children:
+    gpu_servers:
+      hosts:
+        gpu-server-[01:64]:
+          ansible_user: ubuntu
+
+    leaf_switches:
+      hosts:
+        leaf-switch-[01:08]:
+          ansible_host: 192.168.1.{{ 10 + item }}
+          ansible_network_os: community.network.h3c
+      vars:
+        ansible_user: admin
+        ansible_password: "{{ vault_switch_password }}"
+
+    spine_switches:
+      hosts:
+        spine-switch-[01:02]:
+          ansible_host: 192.168.1.{{ 20 + item }}
+          ansible_network_os: community.network.h3c
+      vars:
+        ansible_user: admin
+        ansible_password: "{{ vault_switch_password }}"
